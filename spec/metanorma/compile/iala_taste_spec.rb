@@ -6,6 +6,13 @@ require "metanorma-iho"
 # attributes into the PDF converter options, and offer the pdf output the taste
 # declares (metanorma/metanorma#699, #686).
 RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
+  # The taste declares its plain families under fonts: and the typefaces its
+  # stylesheets weigh under fonts-manifest: (metanorma-taste#376); core
+  # carries the former into the converter options.
+  def declared_fonts
+    Metanorma::TasteRegister.get_config(:iala).base_override.value_attributes.fonts
+  end
+
   it "is registered as a taste of iho" do
     expect(Metanorma::TasteRegister.instance.aliases[:iala]).to eq :iho
   end
@@ -30,7 +37,7 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
 
   it "carries real pdf attributes from the iala taste data" do
     attrs = Metanorma::Collection::Util.taste2isodoc_attrs(:iala, :pdf)
-    expect(attrs).to include(fonts: a_string_including("Carlito"))
+    expect(attrs).to include(fonts: declared_fonts)
   end
 
   it "overrides the pdf stylesheet with the iala one" do
@@ -99,7 +106,7 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
 
       it "carries the taste's pdf attributes" do
         expect(prep[1]).to include(
-          fonts: a_string_including("Carlito"),
+          fonts: declared_fonts,
           pdfstylesheet_override: a_string_ending_with("iala/iala.xsl"),
         )
       end
