@@ -29,8 +29,10 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
   end
 
   it "carries real pdf attributes from the iala taste data" do
+    declared = Metanorma::TasteRegister.get_config(:iala)
+      .base_override.value_attributes.fonts
     attrs = Metanorma::Collection::Util.taste2isodoc_attrs(:iala, :pdf)
-    expect(attrs).to include(fonts: a_string_including("Carlito"))
+    expect(attrs).to include(fonts: declared)
   end
 
   it "overrides the pdf stylesheet with the iala one" do
@@ -98,8 +100,10 @@ RSpec.describe Metanorma::Compile do # rubocop:disable RSpec/SpecFilePathFormat
       end
 
       it "carries the taste's pdf attributes" do
+        declared = Metanorma::TasteRegister.get_config(:iala)
+          .base_override.value_attributes.fonts
         expect(prep[1]).to include(
-          fonts: a_string_including("Carlito"),
+          fonts: declared,
           pdfstylesheet_override: a_string_ending_with("iala/iala.xsl"),
         )
       end
